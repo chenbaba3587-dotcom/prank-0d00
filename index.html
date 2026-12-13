@@ -1,59 +1,71 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#04050e">
-<meta name="robots" content="noindex,nofollow">
-<title>黄怡铭，生日快乐 · 1 月 4 日</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#04050e;color:#fff2e1;font-family:"Songti SC","STSong","SimSun",serif}
-main{position:fixed;inset:0;overflow:hidden;text-align:center;isolation:isolate;background:radial-gradient(ellipse at 35% 42%,#17162700,#04050e 75%),linear-gradient(132deg,#03040c,#101125 48%,#04050e 80%);user-select:none;-webkit-user-select:none}
-#sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#ambient{position:absolute;width:130%;height:130%;top:-15%;left:-15%;filter:blur(32px);opacity:.15;mask-image:linear-gradient(transparent,#000 36%,#000 64%,transparent)}
-#screen{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 96%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 96%,transparent)}
-video{position:absolute;pointer-events:none;display:block;max-width:none}
-video::-webkit-media-controls{display:none!important}
-#head,#foot,#hint,#tail{position:absolute;width:100%;left:0;pointer-events:none;transition:opacity .8s;opacity:0}
-#head{top:17%;transform:translateY(-50%);text-shadow:0 0 8px #ffc5d872,0 0 24px #ffc5d880}
-#date{font:normal 14px Georgia,serif;letter-spacing:.32em;color:#ecd4b4;display:flex;align-items:center;justify-content:center;gap:14px}
-#date:before,#date:after{content:"";height:1px;width:38px;background:linear-gradient(90deg,transparent,#e6cdb2)}
-#date:after{transform:scaleX(-1)}
-h1{font-size:clamp(23px,3.8vh,38px);letter-spacing:.24em;padding-left:.24em;font-weight:400;margin:.52em 0 0}
-#foot,#hint,#tail{top:81%;transform:translateY(-50%);line-height:2;letter-spacing:.12em;font-size:clamp(14px,3.95vw,19px);color:#ffebde;text-shadow:0 0 14px #ffc6a8b0}
-#hint{font-size:14px;letter-spacing:.22em;color:#e9d5d0}
-#tail{font-size:clamp(18px,5vw,30px);text-shadow:0 0 16px #fcd0a0a0}
-main .on{opacity:1!important}
-button{font:inherit;position:absolute;border:0;background:transparent;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#tap{inset:0;width:100%;height:100%;padding:0}
-#repeat{bottom:max(6%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:14px;letter-spacing:.15em;padding:12px 20px;white-space:nowrap;color:#f4d8c4}
-#mute{right:12px;top:max(10px,env(safe-area-inset-top));width:44px;height:44px;opacity:.72}
-#mute svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.4;fill:none}
-#mute[aria-pressed=false] line{display:none}
-#resume{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;padding:20px 22px;background:#08091b91;pointer-events:none}
-@media(min-aspect-ratio: 7/10){#head,#foot,#hint{display:none}#tail{top:9%;font-size:clamp(17px,4vh,30px)}#repeat{left:auto;right:8px;bottom:10px;transform:none;background:#07091688;border-radius:24px}}
-</style><link rel="stylesheet" href="tree.css"></head>
-<body><main>
-<canvas id="ambient" width="42" height="64"></canvas>
-<canvas id="sky"></canvas>
-<div id="screen"><video muted autoplay playsinline webkit-playsinline x5-playsinline="true" preload="auto" poster="cover.jpg" src="starlight.mp4" disablepictureinpicture></video></div>
-<div id="head" class="on"><div id="date">1 月 4 日</div><h1>黄怡铭</h1></div>
-<div id="hint">轻触星光，开启生日惊喜</div>
-<div id="foot">怡铭，今晚湖畔的星星，<br>每一颗都为你而亮。</div>
-<div id="tail">生日快乐，愿你所愿皆成真</div>
-<button id="tap" aria-label="开启生日惊喜"></button>
-<div id="resume" hidden>▶</div>
-<button id="mute" aria-label="关闭音乐" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M9 18V6l11-3v12M9 10l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2.2"/><ellipse cx="17" cy="15" rx="3" ry="2.2"/><line x1="2" x2="22" y1="2" y2="22"/></svg></button>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04050e"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,"><title>黄怡铭，生日快乐 · 1 月 4 日</title>
+<link rel="preload" href="script.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tree.css?v=5"><link rel="stylesheet" href="night.css?v=5">
+</head>
+<body>
+<audio id="music" preload="none" loop src="wish.m4a"></audio>
+<main data-phase="welcome">
+<canvas id="night" aria-hidden="true"></canvas>
+<div id="head"><div id="date">1 月 4 日</div><h1>黄怡铭</h1></div>
+<div id="welcome"><div class="script">Today belongs to you</div>
+<button id="start"><span>♥</span> Tap to open</button></div>
+<div id="mail" hidden>
+<svg viewBox="0 0 440 250" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="rose" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#efa7bb"/><stop offset=".55" stop-color="#bc718d"/><stop offset="1" stop-color="#884462"/></linearGradient>
+<linearGradient id="rose2" x2="0" y2="1"><stop stop-color="#d68eaa"/><stop offset="1" stop-color="#994f71"/></linearGradient>
+<linearGradient id="inside" x2=".3" y2="1"><stop stop-color="#434773"/><stop offset="1" stop-color="#8996ba"/></linearGradient>
+<radialGradient id="wax"><stop stop-color="#bd4969"/><stop offset=".79" stop-color="#8d2048"/><stop offset=".9" stop-color="#be4963"/><stop offset="1" stop-color="#771535"/></radialGradient>
+<pattern id="fleur" width="22" height="22" patternUnits="userSpaceOnUse"><path fill="#ffecd0" opacity=".24" d="M11 3Q12 10 19 11Q12 12 11 19Q10 12 3 11Q10 10 11 3"/></pattern>
+<g id="sprig" stroke="#fdf1cd" stroke-width=".9" fill="none"><path d="M0 0Q32 -19 65 -6T113 -13 M48 -11Q63 -24 80 -18 M39 -10Q45 4 65 4 M17 -7Q27 -34 46 -25Q53 -20 46 -18Q40 -19 45 -22"/>
+<g fill="#deedd4"><path d="M37 -11Q21 -19 17 -12Q20 -7 37 -11M47 -4Q37 0 39 9Q48 6 47 -4M65 -20Q60 -30 53 -29Q54 -20 65 -20M71 -5Q82 6 83 13Q73 13 71 -5M96 -4Q88 -14 84 -11Q84 -4 96 -4"/></g>
+<g fill="#fff7ed"><circle cx="68" cy="-7" r="4"/><circle cx="78" cy="-18" r="3"/><circle cx="66" cy="4" r="2.5"/><circle cx="100" cy="-7" r="3"/><circle cx="19" cy="-7" r="3"/></g></g>
+</defs>
+<g stroke="#ffe7bf" stroke-width="1.6">
+<rect x="2" y="10" width="436" height="226" rx="4" fill="url(#inside)"/>
+<path id="lining" fill="url(#inside)" d="M2 10H438L220 -118Z"/>
+<g id="insert"><rect x="13" y="19" width="414" height="211" fill="#f8ebdb"/><rect x="21" y="27" width="398" height="195" stroke="#caab7c" stroke-dasharray="2 3" fill="none"/><text x="220" y="136" text-anchor="middle" font-family="Vibes" font-size="49" fill="#ac8443" stroke="none">with love</text></g>
+<path d="M2 10L220 123L438 10V236H2Z" fill="url(#rose)"/>
+<path d="M2 236L220 112L438 236Z" fill="url(#rose2)" stroke="#fdc8b890"/>
+<path d="M10 23L220 133L430 23V228H10Z" fill="url(#fleur)" stroke-dasharray="2 2"/>
+<g id="flap"><path d="M2 10H438L220 137Z" fill="url(#rose2)"/><path d="M14 16H426L220 129Z" fill="url(#fleur)" stroke-dasharray="2 2"/></g>
+</g>
+<use href="#sprig" transform="translate(220 144) rotate(10)"/><use href="#sprig" transform="translate(220 144) scale(-1 1) rotate(10)"/>
+<g id="seal"><circle cx="220" cy="139" r="31" fill="url(#wax)"/><circle cx="220" cy="139" r="22" stroke="#f9ce9e" fill="none"/><text x="219" y="151" fill="#fff0c3" font-family="Vibes" text-anchor="middle" font-size="30">Y</text></g>
+<text x="220" y="212" font-family="Vibes" fill="#fff1be" text-anchor="middle" font-size="37">For you</text>
+</svg></div>
+<div id="letter" hidden>
+<svg class="botanical" viewBox="0 0 130 106"><use href="#sprig" transform="translate(118 8) rotate(133)"/></svg>
+<div class="orn">～　♥　～</div>
+<div id="pen"></div>
+<div class="gold script">Happy Birthday</div>
+<div class="sign">✧　黄怡铭　✧</div>
+<svg class="botanical alt" viewBox="0 0 130 106"><use href="#sprig" transform="translate(118 8) rotate(133)"/></svg>
+</div>
+<div class="script" id="birthday" hidden>Happy Birthday</div>
+<button id="action" hidden></button>
 <button id="repeat" hidden>↻　再看一遍</button>
-<button id="visit">✧　照片祝福树　›</button>
+<button id="visit">照片祝福树　›</button>
 </main>
+<button id="mute" aria-label="音乐开关" aria-pressed="false">♫</button>
+
 <section id="garden" hidden aria-label="黄怡铭的照片祝福树">
 <canvas id="scene"></canvas>
 <div class="treeTitle"><div class="day">1 月 4 日</div><h2>黄怡铭</h2><div class="sub">生 日 快 乐</div></div>
-<button id="back" aria-label="返回生日影片">‹</button>
+<button id="back" aria-label="返回生日星空">‹</button>
 <button id="spread">展开照片</button>
 <div id="photos"></div>
+<div id="camBox" hidden><video id="camera" muted playsinline webkit-playsinline></video><span id="detection"></span></div>
+<div id="controls">
+<button id="enable">开启摄像头手势</button>
+<small id="explain">张手展开 · 握拳收拢 · 可直接点按</small>
+</div>
+<button id="newpic"><span>＋</span><b>上传照片和寄语</b></button>
 <div id="dock">
 <div id="status" aria-live="polite">轻点空白处，挂上照片和寄语</div>
 <button id="write">＋　送上祝福</button>
@@ -80,68 +92,5 @@ button{font:inherit;position:absolute;border:0;background:transparent;color:inhe
 </article>
 <div id="list" hidden><h2>全部寄语</h2><div id="rows"></div></div>
 </dialog>
-
-<script>
-const $=s=>document.querySelector(s),v=$('video'),screenBox=$('#screen'),tap=$('#tap'),mute=$('#mute'),again=$('#repeat'),stars=$('#sky').getContext('2d'),amb=$('#ambient').getContext('2d');
-let W,H,mode='',started=false,paused=false,muted=false,blocked=false,last=0;
-const dust=Array.from({length:420},()=>[Math.random(),Math.random(),Math.random(),Math.random()*6]);
-function layout(t){
- const early=t<7.30,wide=W/H>=.7,shot=early?'intro':t<15.8?'letter':t<18.8?'wide':t<25.5?'cake':'end';
- const lerp=(a,b,t)=>a+(b-a)*t*t*(3-2*t),s=x=>Math.min(1,Math.max(0,x));
- const framing=wide?1920:early?1056:1060+560*s((t-15.3)/1.05)**2*(3-2*s((t-15.3)/1.05))-lerp(0,470,s((t-16.7)/3.7))-lerp(0,142,s((t-23)/3.5));
- if(mode===shot&&screenBox.dataset.size===String(Math.round(framing)))return;
- screenBox.dataset.size=Math.round(framing);
- mode=shot;
- const sw=early?1056:1920,sh=early?920:1080;
- let target=wide?sw:framing;
- const scale=Math.min(W/target,H/sh*(wide?1:.68)),width=Math.min(W,sw*scale),height=sh*scale;
- const center=early?1182:shot==='letter'&&!wide?975:960;
- Object.assign(screenBox.style,{width:width+'px',height:height+'px'});
- Object.assign(v.style,{width:1920*scale+'px',height:1080*scale+'px',left:(width*.5-center*scale)+'px',top:(early?-84*scale:0)+'px'});
- const edge=(H-height)*.25;
- $('#head').style.top=edge+'px';
- for(let el of ['#foot','#hint','#tail'])$(el).style.top=(H-edge-14)+'px';
-}
-function resize(){
- W=innerWidth;H=innerHeight;mode='';layout(v.currentTime);
- let d=Math.min(devicePixelRatio,2);stars.canvas.width=W*d;stars.canvas.height=H*d;stars.scale(d,d)
-}
-addEventListener('resize',resize);resize();
-function set(el,on){$(el).classList.toggle('on',on)}
-function draw(now){
- requestAnimationFrame(draw);
- if(!$('#garden').hidden)return;let t=v.currentTime;
- if(!started&&t>=3.06&&!v.paused)v.pause();
- layout(t);
- if(now-last<62)return;last=now;
- set('#head',true);$('#head').classList.toggle('small',t>=7&&t<=26);set('#hint',!started&&(blocked||t>2.4));set('#foot',t>10.5&&t<14.9);set('#tail',t>27.6);
- if(v.readyState>=2&&!v.seeking){
- if(t<7.29)amb.drawImage(v,670,100,990,870,0,0,42,64);
- else amb.drawImage(v,0,0,42,64)
- }
- stars.clearRect(0,0,W,H);
- for(const [x,y,r,a] of dust){
- stars.globalAlpha=(.48+.38*Math.sin(a+now*.001))*r;
- stars.fillStyle=a>3?'#ffe6c9':'#e6e5ff';stars.beginPath();stars.arc(x*W,y*H,.22+1.12*r**7,0,7);stars.fill()
- }
-}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!v.paused){v.pause();paused=true;$('#resume').hidden=false;tap.setAttribute('aria-label','继续播放')}})
-function audio(){
- v.muted=muted;mute.setAttribute('aria-pressed',String(muted));mute.setAttribute('aria-label',muted?'开启音乐':'关闭音乐')
-}
-function resume(){
- paused=false;$('#resume').hidden=true;tap.setAttribute('aria-label','暂停');
- v.play().catch(()=>{if(!v.paused)return;paused=true;$('#resume').hidden=false;tap.setAttribute('aria-label','继续播放')})
-}
-tap.onclick=()=>{
- if(v.ended){again.click();return}
- if(!started){document.body.classList.add('playing');started=true;mute.hidden=false;audio();resume();return}
- if(v.paused||paused)resume();
- else{v.pause();paused=true;$('#resume').hidden=false;tap.setAttribute('aria-label','继续播放')}
-};
-mute.onclick=()=>{muted=!muted;audio()};
-v.onended=()=>{window.goGarden?.();again.hidden=false;mute.hidden=true;tap.setAttribute('aria-label','重播')};
-again.onclick=()=>{again.hidden=true;mute.hidden=false;v.currentTime=0;resume()};
-v.onerror=()=>{$('#hint').textContent='视频加载失败，请刷新后重试';blocked=true};
-v.muted=true;v.play().catch(()=>{blocked=true});requestAnimationFrame(draw);
-</script><script src="tree.js"></script></body></html>
+<script src="night.js?v=5"></script><script src="tree.js?v=5"></script><script src="gestures.js?v=5"></script>
+</body></html>

@@ -1,6 +1,6 @@
 (()=>{
 const garden=$('#garden'),canvas=$('#scene'),c=canvas.getContext('2d'),panel=$('#panel'),photos=$('#photos'),status=$('#status');
-let scale=1,cx=0,top=0,width,height,treeTurn=0,spread=0,out=false,drag=null,pauseUntil=0,fromFilm=false;
+let scale=1,cx=0,top=0,width,height,treeTurn=0,spread=0,out=false,drag=null,pauseUntil=0;
 let entries=[],cards=[],page=0,active=-1,noticeUntil=0,connected=false;
 const {sin,cos,PI,random:R}=Math,T=PI*2,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),gold='#ffdf9a';
 function fit(){
@@ -8,7 +8,7 @@ function fit(){
  if(!width)return;
  const d=Math.min(2,devicePixelRatio||1);
  canvas.width=width*d;canvas.height=height*d;c.setTransform(d,0,0,d,0,0);
- const upper=$('.treeTitle').getBoundingClientRect().bottom,lower=$('#dock').getBoundingClientRect().top;
+ const upper=$('.treeTitle').getBoundingClientRect().bottom,lower=$(width>height*1.1?'#dock':'#controls').getBoundingClientRect().top;
  const wide=width>height*1.1,start=wide?10:upper+5;
  scale=Math.min(width/366,(lower-start)/457,1.72);cx=width/2;
  top=(start+lower)/2-194*scale;
@@ -55,8 +55,8 @@ const toys=Array.from({length:62},(_,i)=>({a:2.4*i,q:.1+.89*Math.sqrt(i/62),r:3+
 function band(angle,k,front,red){
  const count=260,shift=red?1.18:0;
  const point=n=>{
- let q=.025+.96*n/count,a=angle+T*(q*3.72)+shift,r=8+q*151+k*(80+35*sin(12*q));
- return [r*sin(a),q*352+r*.158*cos(a)+k*18*cos(a*1.2),cos(a),(.9+q)*(red?3:4.4)]
+ let q=.025+.96*n/count,a=angle+T*(q*3.72)+shift,r=(8+q*151)*(1-k)+k*(Math.min(340,width/scale*.37)*(.7+.26*sin(q*3.3)) + 10*sin(q*12));
+ return [r*sin(a),q*352+r*.158*cos(a)+k*(38*cos(a*1.2)+22*sin(q*9)+28-40*q),cos(a),(.9+q)*(red?3:4.4)*(1-.55*k)]
  };
  let prev=point(0);
  for(let n=1;n<=count;n++){
@@ -73,11 +73,12 @@ function photoLayout(){
  for(let i=0;i<n;i++){
  const {el}=cards[i],q=[.24,.55,.46,.79,.91,.67,.97,.36][i],a=treeTurn+i*2.4+1.2,z=cos(a);
  const x=(q*130+16)*sin(a),y=345*q+z*15;
- const col=i%2,row=Math.floor(i/2),gx=(col-.5)*Math.min(174,width/scale*.46),gy=190+(row-(Math.ceil(n/2)-1)/2)*99;
- const size=clamp((49+z*7)*scale,35,90),s=size+(Math.min(96*scale,width*.37)-size)*spread;
+ const col=i%2,row=Math.floor(i/2),a1=[-1.03,1.05,-2.02,2.09,-.42,.41,-2.70,2.71][i]+.065*sin(treeTurn*1.55+i),gx=sin(a1)*Math.min(width/scale*.39,425),gy=186-166*cos(a1);
+ 
+ const size=clamp((49+z*7)*scale,35,90),s=size+(Math.min(86*scale,width*.18)-size)*spread;
  el.style.width=s+'px';el.style.height=s*1.04+'px';
  el.style.transform='translate3d('+(cx+scale*(x+(gx-x)*spread)-s/2)+'px,'+(top+scale*(y+(gy-y)*spread)-s*.5)+'px,0) rotate('+(sin(a*2)*11*(1-spread)+(col?3:-3))+'deg)';
- el.style.opacity=orbit?1:clamp(.85+z*.4,.54,1);el.style.zIndex=10+Math.floor(5*z)
+ el.style.opacity=orbit?1:clamp(.89+z*.3,.64,1);el.style.zIndex=10+Math.floor(5*z)
  }
 }
 let lastDraw=0;
@@ -88,17 +89,31 @@ function render(now){
  if(!drag&&now>pauseUntil&&!panel.open)treeTurn+=dt*.22;
  spread+=(Number(out)-spread)*(1-Math.exp(-dt*5));
  const t=now*.001,k=spread;
+ $('#newpic').style.top=(top+scale*192)+'px';
  c.clearRect(0,0,width,height);
  for(let [x,y,r,a] of snow){
  const u=x*width+10*sin(a+t*.55),b=((y+t*(.012+.015*r))%1)*height;
  c.globalAlpha=.32+.27*sin(a+t)+.13*r;
  if(r>.95)snowflake(u,b,4+9*Rfixed(a),a+t*.25);else disk(u,b,r*r*1.7+.3,'#fff6df')
  }
- c.globalAlpha=1;c.save();c.translate(cx,top);c.scale(scale,scale);
+ c.globalAlpha=1;
+ if(k>.01){
+  const center=top+scale*190;
+  c.save();c.translate(cx,center);c.globalAlpha=.25*k;
+  for(let j=0;j<5;j++){c.beginPath();c.strokeStyle=j%2?'#ffdc8b':'#cefbef';c.lineWidth=1;
+   c.ellipse(0,0,width*(.37+.05*j),scale*(110+23*j),sin(t*.18+j)*.49,0,T);c.stroke()}
+  c.globalAlpha=k;
+  for(let i=0;i<64;i++){
+   let a=treeTurn*.65+i*2.399,depth=.5+.5*sin(i*71+t*.36),x=width*(.1+.4*k)*cos(a)*(.75+.26*depth),y=scale*(130+84*depth)*sin(a),r=scale*(3+depth*9);
+   if(i%6===0)gift(x,y,r*2,i%4?'#b92d3e':'#208f76',sin(a)*.5);
+   else if(i%4===0)star(x,y,r*1.3);else if(i%3===0)snowflake(x,y,r*1.35,a);else if(i%2===0)ball(x,y,r,['#ff646e','#ffe2a2','#fff6e9'][i%3]);else{c.strokeStyle='#cafffa60';c.beginPath();c.arc(x,y,r,0,T);c.stroke();glow(x-r*.4,y-r*.36,r*.44,'#ffffff',.6)}
+  }c.restore()
+ }
+ c.save();c.translate(cx,top);c.scale(scale,scale);
  glow(0,370,190,'#85d6ab',.19);c.save();c.translate(0,383);c.scale(1,.16);glow(0,0,190,'#ffe6ac',.44);
  for(let i=0;i<4;i++){c.strokeStyle='#ffdd9166';c.lineWidth=.9;c.beginPath();c.arc(0,0,123+i*19,0,T);c.stroke()}c.restore();
  c.save();c.globalAlpha=.7;band(treeTurn,k,false,false);band(treeTurn,k,false,true);c.restore();
- c.globalAlpha=1-.75*k;c.drawImage(foliage,-205,-8,410,440);c.globalAlpha=1;
+ c.globalAlpha=1-.19*k;c.drawImage(foliage,-205,-8,410,440);c.globalAlpha=1;
  for(const l of lights){
  let a=l.a+treeTurn,q=l.q,r=(4+144*q)*(.72+.33*l.r)+k*(45+152*l.r),x=r*sin(a),y=q*352+r*cos(a)*.15+12*k*sin(t+l.seed);
  c.globalAlpha=.57+.41*sin(l.seed+t*2.4);if(l.i%27===0)glow(x,y,9,'#ffe89a');
@@ -120,17 +135,17 @@ function info(msg){
 }
 function hint(){
  if(Date.now()<noticeUntil)return;
- status.textContent=!connected?'相册暂未连接，请点全部寄语重试':out?'轻点照片读寄语，点空白送祝福':'左右滑动旋转 · 点空白处上传照片'
+ status.textContent=!connected?'相册暂未连接，请点全部寄语重试':out?'点照片读寄语 · 点空白送祝福':'左右滑动旋转 · 点空白处上传照片'
 }
 function build(){
  photos.replaceChildren();cards=[];
  const items=entries.slice(page*8,page*8+8);
- for(let i=0;i<Math.max(5,Math.min(8,items.length+1));i++){
+ for(let i=0;i<items.length;i++){
  const item=items[i],el=document.createElement('button');el.className='card';
- if(item){
+ {
  const img=new Image();img.crossOrigin='anonymous';img.src='https://yiming-birthday-0104.chenbaba3587.workers.dev/api/thumb/'+item.id;img.alt=item.author+'的祝福';el.append(img)
- }else{el.innerHTML='<span class="slot">＋</span>';el.setAttribute('aria-label','添加照片和寄语')}
- el.onclick=()=>item?detail(entries.findIndex(e=>e.id===item.id)):compose();
+ }
+ el.onclick=()=>detail(entries.findIndex(e=>e.id===item.id));
  photos.append(el);cards.push({el})
  }
  $('#count').textContent=entries.length;photoLayout()
@@ -150,18 +165,19 @@ async function refresh(){
 }
 let frameId;window.goGarden=()=>{
  if(!garden.hidden)return;
- fromFilm=started&&!v.paused&&!v.ended;
- v.pause();garden.hidden=false;$('main').hidden=true;fit();build();refresh();frameId=requestAnimationFrame(render)
+ document.body.classList.add('growing');garden.hidden=false;$('main').hidden=true;fit();build();refresh();frameId=requestAnimationFrame(render)
 }
 $('#visit').onclick=window.goGarden;
 $('#back').onclick=()=>{
- cancelAnimationFrame(frameId);garden.hidden=true;$('main').hidden=false;resize();
- if(v.ended){again.click()}else if(fromFilm)resume();else if(!started&&v.currentTime<3)v.play().catch(()=>{})
+ window.stopHand?.();cancelAnimationFrame(frameId);garden.hidden=true;$('main').hidden=false;document.body.classList.remove('growing');window.resumeNight()
 }
-$('#spread').onclick=()=>{
- if(out&&8*(page+1)<entries.length){page++;build()}else{out=!out;page=0;build()}
- $('#spread').textContent=out?(8*(page+1)<entries.length?'下一组 ›':'收回照片'):'展开照片';noticeUntil=0;hint()
+function setOpen(value){
+ if(garden.hidden||panel.open)return;
+ out=value;garden.classList.toggle('expanded',out);$('#spread').textContent=out?'收拢照片':'展开照片';
+ noticeUntil=0;hint()
 }
+window.setTreeOpen=setOpen;
+$('#spread').onclick=()=>setOpen(!out);
 garden.addEventListener('pointerdown',e=>{
  if(e.target.closest('button')&&!e.target.closest('.card'))return;
  drag={x:e.clientX,last:e.clientX,y:e.clientY,delta:0,blank:!e.target.closest('.card')};pauseUntil=performance.now()+3500
@@ -214,7 +230,7 @@ function compose(){
  $('#error').textContent=location.protocol==='file:'?'这是离线预览。请从网站或本机服务打开，才能保存。':'';
  view('entry')
 }
-$('#write').onclick=compose
+$('#write').onclick=compose;$('#newpic').onclick=compose
 function jpeg(image,side,limit){
  const b=document.createElement('canvas'),factor=Math.min(1,side/Math.max(image.naturalWidth,image.naturalHeight));
  b.width=Math.max(1,Math.round(image.naturalWidth*factor));b.height=Math.max(1,Math.round(image.naturalHeight*factor));
@@ -253,4 +269,5 @@ $('#entry').onsubmit=async e=>{
 }
 setInterval(()=>{if(!garden.hidden&&!document.hidden&&!panel.open)refresh()},30000);
 setInterval(()=>{if(!garden.hidden)hint()},1000)
+setInterval(()=>{if(!garden.hidden&&!panel.open&&entries.length>8&&!drag&&performance.now()>pauseUntil){page=(page+1)%Math.ceil(entries.length/8);build()}},14500)
 })();
