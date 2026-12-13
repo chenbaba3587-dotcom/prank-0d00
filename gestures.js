@@ -1,7 +1,7 @@
 (()=>{
 const enable=$('#enable'),explain=$('#explain'),camera=$('#camera'),box=$('#camBox'),status=$('#detection');
 let model=null,stream=null,generation=0,busy=false,handle=0;
-const tip='张手展开 · 握拳收拢 · 可直接点按';
+const tip='张手展开 · 握拳收拢 · 也可点右上角';
 function stop(reason=tip){
  generation++;busy=false;clearTimeout(handle);stream?.getTracks().forEach(t=>t.stop());
  camera.srcObject=null;stream=null;box.hidden=true;
@@ -55,13 +55,15 @@ enable.onclick=async()=>{
  try{
  const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480},height:{ideal:360}},audio:false});
  if(id!==generation){media.getTracks().forEach(t=>t.stop());return}
- stream=media;camera.srcObject=media;await camera.play();if(id!==generation)return;
+ stream=media;
+ media.getVideoTracks()[0]?.addEventListener('ended',()=>{if(generation===id)stop('摄像头已关闭，仍可直接点按')},{once:true});
+ camera.srcObject=media;await camera.play();if(id!==generation)return;
  box.hidden=false;status.textContent='准备中';enable.textContent='关闭手势';explain.textContent='正在加载，可直接点按';
  if(!loading)loading=load().catch(e=>{loading=null;throw e});
  model=await loading;if(id!==generation)return;
  busy=false;explain.textContent='张手展开 · 握拳收拢';track(id)
  }catch(e){
- if(id===generation)stop(e.name==='NotAllowedError'?'未启用摄像头，点右上角展开':'识别暂不可用，点右上角展开')
+ if(id===generation)stop(e.name==='NotAllowedError'?'摄像头已关闭，仍可直接点按':'识别暂不可用，点右上角展开')
  }
 }
 })();

@@ -71,3 +71,14 @@ main[data-phase=open] #head{opacity:.1}
 @media(orientation:portrait){#repeat{left:10px;top:max(14px,env(safe-area-inset-top));bottom:auto}#garden #controls{bottom:max(15.6%,calc(env(safe-area-inset-bottom) + 88px))}}
 @media(orientation:portrait) and (max-width:355px){#spread,#garden:not(.expanded) #spread{font-size:12px;right:5px;padding:6px 8px;height:35px}#dock button{padding:9px 12px;font-size:14px}#head{top:16%}#explain{font-size:11px}}
 @media(orientation:landscape) and (max-height:520px){#welcome .script{font-size:12vh}#head{top:17%}#action{top:92%}#letter{top:45%}#controls{bottom:3%}#back,#spread{top:5px}.treeTitle h2{font-size:25px}#birthday{top:90%;font-size:10vh}}
+
+#greeting{pointer-events:none;opacity:0;position:absolute;top:6%;left:50%;transform:translateX(-50%);letter-spacing:.12em;color:#ffe2c8;font-size:clamp(17px,2.9vh,34px);text-shadow:0 0 16px #fdca95b8;white-space:nowrap;transition:opacity 1s}
+main[data-phase=final] #greeting{opacity:1}
+@media(orientation:portrait){#greeting{top:22.5%;font-size:clamp(14px,4vw,25px)}main[data-phase=final] #head{top:12%}}
+@media(orientation:landscape) and (max-height:520px){#greeting{font-size:15px}#head{left:13%}#date:before,#date:after{display:none}}
+#garden #back,#garden #spread{z-index:23}
+body.growing #mute{display:block;top:max(16px,env(safe-area-inset-top));left:54px;right:auto;height:40px;width:35px;font-size:16px;border:0}
+@media(max-width:360px){body.growing #mute{left:44px}}
+#garden .treeTitle{pointer-events:none}
+#panel{overflow-x:hidden}
+@media(max-width:360px){#garden .treeTitle h2{font-size:30px}#garden .day{font-size:16px}}

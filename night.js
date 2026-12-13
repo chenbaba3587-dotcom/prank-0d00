@@ -9,6 +9,7 @@ function glow(p,x,y,r,color,a=1){
 function dot(p,x,y,r,col){p.fillStyle=col;p.beginPath();p.arc(x,y,r,0,T);p.fill()}
 function resize(){
  W=main.clientWidth;H=main.clientHeight;if(!W)return;
+ if(phase==='final'){fireworks=[];lastFire=-2}
  X=W*.5;Y=H*.5;D=Math.min(2,devicePixelRatio||1,2500/Math.max(W,H));U=Math.min(W*.96,H*.76);
  c.canvas.width=W*D;c.canvas.height=H*D;c.scale(D,D);
  const p=bg=layer(W,H,Math.min(1.4,D));p.fillStyle='#030510';p.fillRect(0,0,W,H);
@@ -105,9 +106,9 @@ makeCake();resize();addEventListener('resize',resize)
 const colors=['#ff97bd','#ffe9b9','#8ed6ff','#f4baff','#ffdae2'];
 let fireworks=[],lastFire=-1;
 function fire(x,y,heart=false,col=colors[Math.floor(R()*5)]){
- const points=[],r=U*(heart?.158:.115+R()*.11);
- for(let i=0;i<(heart?490:360);i++){
- let a=T*R(),v=r*Math.sqrt(1-R()**2),u=cos(a)*v,w=sin(a)*v;
+ const points=[],r=U*(heart?.15:.145+R()*.07);
+ for(let i=0;i<(heart?710:660);i++){
+ let a=T*R(),v=r*Math.pow(R(),.38),u=cos(a)*v,w=sin(a)*v;
  if(heart){u=r*sin(a)**3+(R()-.5)*r*.06;w=-r*(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a))/16+(R()-.5)*r*.06}
  points.push([u,w,.75+R()*.6])
  }
@@ -116,15 +117,15 @@ function fire(x,y,heart=false,col=colors[Math.floor(R()*5)]){
 function paintFire(dt){
  c.save();c.globalCompositeOperation='lighter';
  for(let b of fireworks){
- const a=b.age+=dt,u=1-Math.exp(-3*a),y=b.y+a*a*U*.054;
+ const a=b.age+=dt,u=1-Math.exp(-3*a),y=b.y+a*a*U*(b.heart?.014:.041);
  glow(c,b.x,y,b.r*1.3,b.col,cl(1-a)*.27);
- c.lineWidth=1.15;c.strokeStyle=b.col;c.beginPath();
+ c.lineWidth=b.heart?1.55:1.12;c.strokeStyle=b.col;c.beginPath();
  for(let [x,v,l] of b.points){
  const alpha=cl(1-a/(1.8*l));if(!alpha)continue;
- let k=u-(b.heart?.019:.087)*alpha;
+ let k=u-(b.heart?.029:.21)*alpha;
  c.moveTo(b.x+x*k,y+v*k-a*.8);c.lineTo(b.x+x*u,y+v*u)
  }
- c.globalAlpha=cl(1-a*.51);c.stroke();c.globalAlpha=1
+ c.globalAlpha=cl(1-a*.61);c.stroke();c.globalAlpha*=.24;c.lineWidth=3.5;c.stroke();c.globalAlpha=1
  }
  c.restore();fireworks=fireworks.filter(b=>b.age<2.35)
 }
@@ -134,7 +135,7 @@ function balloon(x,y,r,col){
 function skyParty(t,dt){
  const speed=.065;
  for(let [a,b,l,v] of dust){
- let x=a*W+sin(t+v)*8,y=H*(.74-((t*speed*(.62+l)+b*.61)%.82)),r=U*(.003+.008*l*l),col=colors[Math.floor(a*5)];
+ let x=a*W+sin(t+v)*8,y=H*(.74-((t*speed*(.62+l)+b*.61)%.82)),r=U*(.003+.008*l*l),col=colors[Math.floor(v*5)%5];
  c.globalAlpha=ease(t/3)*(.4+.6*l)*cl((y-H*.13)/(.19*H));balloon(x,y,r,col);
  if(y<H*.62&&y>H*.29){
  const hy=H*1.24-y;glow(c,x,hy,3*r,col,.35);c.fillStyle=col+'85';
@@ -146,7 +147,7 @@ function skyParty(t,dt){
  lastFire=t;
  const side= Math.min(W*.32,U*.57);
  fire(X-side,H*.355,false,'#a4dfff');fire(X+side,H*.39,false,'#ffefcb');
- if(t<1||R()>.55)fire(X,H*.30,true,'#ffa8d6')
+ fire(X,H*(W>=H?.29:.332),true,'#ff99c9')
  }
  paintFire(dt)
 }
@@ -156,8 +157,8 @@ function showCake(t,dt){
  if(final)skyParty(t,dt);
  const base=Math.min(W*.88,H*.56),size=base*(1.32-.4*blow+(.98*(1-smooth(q)))),k=size/460;
  let bottom=H*(W>=H?.86-.045*blow:.776-.029*blow),cy=bottom-378*k;
- if(!final)cy+=k*300*(1-smooth(q))*.6;
  const front=382-334*q;
+ if(!final){const shift=smooth((q-.44)/.56);cy=(H*(.65-.17*q)-front*k)*(1-shift)+cy*shift}
  c.save();c.translate(X,cy);c.scale(k,k);c.save();
  c.beginPath();c.rect(-230,front,460,440);c.clip();c.drawImage(cake.canvas,-230,0,460,430);c.restore();
  if(q<1){
@@ -185,9 +186,12 @@ function showCake(t,dt){
  }
  }
  c.restore();
- if(final&&t<6){let d=U*.155;c.drawImage(gems[5],X-d/2,cy+60*k-d/2-H*.12*t,d,d)}
+ if(final&&t<5.4){
+ const d=U*(W>=H?.139:.104),y=(cy+60*k)*(1-smooth(t/3.1))+H*(W>=H?.145:.261)*smooth(t/3.1)-smooth((t-4.6)/1.4)*H*.35;
+ c.save();c.globalAlpha=1-smooth((t-4.4)/.48);c.strokeStyle='#ffbed396';c.beginPath();c.moveTo(X,y+d*.22);c.quadraticCurveTo(X+4*sin(t*4),y+d*.4,X,y+d*.63);c.stroke();c.drawImage(gems[5],X-d/2,y-d/2,d,d);c.restore()
+ }
  if(!final&&t<1.35){
- const q=smooth(t/1.35),x=X+sin(q*T)*U*.27,y=Y+(cy+382*k-Y)*q;
+ const q=smooth(t/1.35),x=X+sin(q*T)*U*.27,y=Y+(cy+front*k-Y)*q;
  glow(c,x,y,54,'#ffebde');dot(c,x,y,6,'#fff9eb');
  for(let [a,b,l,v] of dust)dot(c,x+cos(v+t)*l*39,y+sin(v+t)*l*39,a,'#ffeacf')
  }
