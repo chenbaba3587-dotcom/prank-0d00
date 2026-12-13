@@ -198,7 +198,7 @@ function book(){
  const rows=$('#rows');rows.replaceChildren();
  for(const [i,item] of entries.entries()){
  const btn=document.createElement('button'),img=new Image(),span=document.createElement('span');
- img.loading='lazy';img.src='https://yiming-birthday-0104.chenbaba3587.workers.dev/api/thumb/'+item.id;img.alt='';span.textContent=item.author+'\n'+item.body;
+ img.loading='lazy';img.crossOrigin='anonymous';img.src='https://yiming-birthday-0104.chenbaba3587.workers.dev/api/thumb/'+item.id;img.alt='';span.textContent=item.author+'\n'+item.body;
  btn.className='row';btn.append(img,span);btn.onclick=()=>detail(i);rows.append(btn)
  }
  if(!entries.length){
